@@ -13,8 +13,8 @@ android {
         applicationId = "dev.ronova.docforge"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.7.5"
+        versionCode = 8
+        versionName = "0.8.0"
     }
 
     // Подпись релиза включается только если заданы переменные окружения (так делает GitHub Actions).
@@ -66,6 +66,9 @@ kotlin {
 }
 
 dependencies {
+    // Сканер: поиск углов листа (OpenCV) и офлайн-OCR (Tesseract). Без Google Play Services.
+    implementation("org.opencv:opencv:4.12.0")
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.10.1")
@@ -76,3 +79,21 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
 }
+
+// Языковые модели OCR скачиваются один раз при первой сборке и вшиваются в APK
+val tessDir = layout.buildDirectory.dir("tessAssets").get().asFile
+val downloadTessdata = tasks.register("downloadTessdata") {
+    doLast {
+        val out = File(tessDir, "tessdata").apply { mkdirs() }
+        for (lang in listOf("rus", "eng")) {
+            val target = File(out, "$lang.traineddata")
+            if (target.exists()) continue
+            val tmp = File(out, "$lang.tmp")
+            uri("https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/$lang.traineddata").toURL()
+                .openStream().use { input -> tmp.outputStream().use { input.copyTo(it) } }
+            check(tmp.renameTo(target))
+        }
+    }
+}
+android.sourceSets.getByName("main").assets.srcDir(tessDir)
+tasks.named("preBuild") { dependsOn(downloadTessdata) }

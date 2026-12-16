@@ -71,6 +71,11 @@
             android:label="@string/settings_title"
             android:parentActivityName=".MainActivity" />
 
+        <activity
+            android:name=".ScanActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|uiMode"
+            android:exported="false" />
+
         <!-- «Поделиться файлом»: отдаём копию из кэша приложения -->
         <provider
             android:name="androidx.core.content.FileProvider"

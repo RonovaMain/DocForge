@@ -225,6 +225,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnOpen.setOnClickListener { pickFile() }
+        binding.btnScan.setOnClickListener { startActivity(Intent(this, ScanActivity::class.java)) }
         binding.btnClearRecent.setOnClickListener {
             recents.clear()
             renderRecents()

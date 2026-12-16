@@ -2,4 +2,5 @@
 <paths>
     <!-- Файлы, которые приложение отдаёт другим приложениям при «Поделиться» -->
     <cache-path name="share" path="share/" />
+    <cache-path name="scan" path="scan/" />
 </paths>
